@@ -1,0 +1,45 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@custom-variant",
+      "description": "Tailwind CSS：定义自定义变体，例如按 data-theme 切换深色模式。"
+    },
+    {
+      "name": "@theme",
+      "description": "Tailwind CSS：声明设计变量。"
+    },
+    {
+      "name": "@source",
+      "description": "Tailwind CSS：指定扫描工具类的源文件。"
+    },
+    {
+      "name": "@utility",
+      "description": "Tailwind CSS：定义自定义工具类。"
+    },
+    {
+      "name": "@variant",
+      "description": "Tailwind CSS：把已有变体应用到一段样式上。"
+    },
+    {
+      "name": "@plugin",
+      "description": "Tailwind CSS：加载插件。"
+    },
+    {
+      "name": "@reference",
+      "description": "Tailwind CSS：在不输出样式的情况下引用主题和工具类。"
+    },
+    {
+      "name": "@apply",
+      "description": "Tailwind CSS：在普通 CSS 里内联工具类。"
+    },
+    {
+      "name": "@config",
+      "description": "Tailwind CSS：指定配置文件。"
+    },
+    {
+      "name": "@tailwind",
+      "description": "Tailwind CSS v3 指令。"
+    }
+  ]
+}
