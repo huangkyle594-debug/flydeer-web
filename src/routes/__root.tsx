@@ -7,6 +7,7 @@ import {
 import type { QueryClient } from '@tanstack/react-query'
 import { setTheme, type ThemeMode } from '@/features/theme/theme-slice.ts'
 import { useAppDispatch, useAppSelector } from '@/app/hooks.ts'
+import { AppTools } from '@/webmcp/app-tools.tsx'
 
 export interface RouterContext {
   queryClient: QueryClient
@@ -68,6 +69,7 @@ function RootLayout() {
           {mode === 'dark' ? '浅色' : '深色'}
         </button>
       </header>
+      <AppTools />
       <main>
         <Outlet />
       </main>
