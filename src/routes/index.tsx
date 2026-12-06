@@ -4,6 +4,8 @@ export const Route = createFileRoute('/')({
   component: HomePage,
 })
 
+
+
 function HomePage() {
   return (
     <section className="px-5 py-6">
@@ -15,7 +17,7 @@ function HomePage() {
         className="mt-4 inline-block underline underline-offset-4"
         to="/posts"
       >
-        去看文章
+        去看看文章
       </Link>
     </section>
   )
