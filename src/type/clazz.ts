@@ -1,7 +1,11 @@
-export type Product = {
+export type Project = {
     readonly name: string;
     readonly desc: string;
-    readonly priority: number;
     readonly usable: boolean;
     readonly route: string;
+}
+
+export type Contact = {
+    readonly name:string,
+    readonly ref:string,
 }
