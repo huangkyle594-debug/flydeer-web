@@ -9,104 +9,133 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DocIndexRouteImport } from './routes/doc/index'
-import { Route as PostsIndexRouteImport } from './routes/posts/index'
-import { Route as PostsPostIdRouteImport } from './routes/posts/$postId'
+import { Route as HomeRouteImport } from './routes/_home'
+import { Route as HomeIndexRouteImport } from './routes/_home/index'
+import { Route as StructMindIndexRouteImport } from './routes/struct-mind/index'
+import { Route as HomeAccountIndexRouteImport } from './routes/_home/account/index'
+import { Route as HomeDocIndexRouteImport } from './routes/_home/doc/index'
 
-const IndexRoute = IndexRouteImport.update({
+const HomeRoute = HomeRouteImport.update({
+  id: '/_home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => HomeRoute,
+} as any)
+const StructMindIndexRoute = StructMindIndexRouteImport.update({
+  id: '/struct-mind/',
+  path: '/struct-mind/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocIndexRoute = DocIndexRouteImport.update({
+const HomeAccountIndexRoute = HomeAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeDocIndexRoute = HomeDocIndexRouteImport.update({
   id: '/doc/',
   path: '/doc/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PostsIndexRoute = PostsIndexRouteImport.update({
-  id: '/posts/',
-  path: '/posts/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PostsPostIdRoute = PostsPostIdRouteImport.update({
-  id: '/posts/$postId',
-  path: '/posts/$postId',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => HomeRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/posts/$postId': typeof PostsPostIdRoute
-  '/doc/': typeof DocIndexRoute
-  '/posts/': typeof PostsIndexRoute
+  '/': typeof HomeIndexRoute
+  '/struct-mind/': typeof StructMindIndexRoute
+  '/account/': typeof HomeAccountIndexRoute
+  '/doc/': typeof HomeDocIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/posts/$postId': typeof PostsPostIdRoute
-  '/doc': typeof DocIndexRoute
-  '/posts': typeof PostsIndexRoute
+  '/': typeof HomeIndexRoute
+  '/struct-mind': typeof StructMindIndexRoute
+  '/account': typeof HomeAccountIndexRoute
+  '/doc': typeof HomeDocIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/posts/$postId': typeof PostsPostIdRoute
-  '/doc/': typeof DocIndexRoute
-  '/posts/': typeof PostsIndexRoute
+  '/_home': typeof HomeRouteWithChildren
+  '/_home/': typeof HomeIndexRoute
+  '/struct-mind/': typeof StructMindIndexRoute
+  '/_home/account/': typeof HomeAccountIndexRoute
+  '/_home/doc/': typeof HomeDocIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/posts/$postId' | '/doc/' | '/posts/'
+  fullPaths: '/' | '/struct-mind/' | '/account/' | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/posts/$postId' | '/doc' | '/posts'
-  id: '__root__' | '/' | '/posts/$postId' | '/doc/' | '/posts/'
+  to: '/' | '/struct-mind' | '/account' | '/doc'
+  id:
+    | '__root__'
+    | '/_home'
+    | '/_home/'
+    | '/struct-mind/'
+    | '/_home/account/'
+    | '/_home/doc/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  PostsPostIdRoute: typeof PostsPostIdRoute
-  DocIndexRoute: typeof DocIndexRoute
-  PostsIndexRoute: typeof PostsIndexRoute
+  HomeRoute: typeof HomeRouteWithChildren
+  StructMindIndexRoute: typeof StructMindIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_home': {
+      id: '/_home'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_home/': {
+      id: '/_home/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof HomeIndexRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/struct-mind/': {
+      id: '/struct-mind/'
+      path: '/struct-mind'
+      fullPath: '/struct-mind/'
+      preLoaderRoute: typeof StructMindIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/doc/': {
-      id: '/doc/'
+    '/_home/account/': {
+      id: '/_home/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof HomeAccountIndexRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/doc/': {
+      id: '/_home/doc/'
       path: '/doc'
       fullPath: '/doc/'
-      preLoaderRoute: typeof DocIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/posts/': {
-      id: '/posts/'
-      path: '/posts'
-      fullPath: '/posts/'
-      preLoaderRoute: typeof PostsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/posts/$postId': {
-      id: '/posts/$postId'
-      path: '/posts/$postId'
-      fullPath: '/posts/$postId'
-      preLoaderRoute: typeof PostsPostIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof HomeDocIndexRouteImport
+      parentRoute: typeof HomeRoute
     }
   }
 }
 
+interface HomeRouteChildren {
+  HomeIndexRoute: typeof HomeIndexRoute
+  HomeAccountIndexRoute: typeof HomeAccountIndexRoute
+  HomeDocIndexRoute: typeof HomeDocIndexRoute
+}
+
+const HomeRouteChildren: HomeRouteChildren = {
+  HomeIndexRoute: HomeIndexRoute,
+  HomeAccountIndexRoute: HomeAccountIndexRoute,
+  HomeDocIndexRoute: HomeDocIndexRoute,
+}
+
+const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  PostsPostIdRoute: PostsPostIdRoute,
-  DocIndexRoute: DocIndexRoute,
-  PostsIndexRoute: PostsIndexRoute,
+  HomeRoute: HomeRouteWithChildren,
+  StructMindIndexRoute: StructMindIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

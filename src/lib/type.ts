@@ -1,3 +1,5 @@
+import type {ReactElement} from 'react'
+
 export type Project = {
     readonly name: string;
     readonly desc: string;
@@ -6,6 +8,7 @@ export type Project = {
 }
 
 export type Contact = {
-    readonly name:string,
-    readonly ref:string,
+    readonly name: string,
+    readonly ref: string,
+    readonly icon: ReactElement,
 }

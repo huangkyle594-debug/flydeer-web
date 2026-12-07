@@ -1,10 +1,7 @@
-import { configureStore } from '@reduxjs/toolkit'
-import { themeReducer } from '@/features/theme/theme-slice.ts'
+import {configureStore} from '@reduxjs/toolkit'
 
 export const store = configureStore({
-  reducer: {
-    theme: themeReducer,
-  },
+    reducer: {},
 })
 
 export type RootState = ReturnType<typeof store.getState>
