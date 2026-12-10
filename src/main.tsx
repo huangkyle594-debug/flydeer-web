@@ -4,9 +4,14 @@ import {Provider} from 'react-redux'
 import {QueryClientProvider} from '@tanstack/react-query'
 import {createRouter, RouterProvider} from '@tanstack/react-router'
 import {store} from '@/app/store.ts'
+import {installAuth} from '@/features/auth/auth-http.ts'
+import {restoreSession} from '@/features/auth/slice.ts'
 import {queryClient} from '@/lib/query-client.ts'
 import {routeTree} from './routeTree.gen.ts'
 import './index.css'
+
+installAuth()
+store.dispatch(restoreSession())
 
 const router = createRouter({
     routeTree,

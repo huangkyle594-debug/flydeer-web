@@ -1,6 +1,7 @@
 import {createFileRoute, Outlet} from '@tanstack/react-router'
 import {Header} from '@/components/home/Header.tsx'
 import {Footer} from '@/components/home/Footer.tsx'
+import {LoginDialog} from '@/features/auth/LoginDialog.tsx'
 
 export const Route = createFileRoute('/_home')({
     component: HomeContainer,
@@ -14,6 +15,7 @@ function HomeContainer() {
                 <Outlet/>
             </main>
             <Footer/>
+            <LoginDialog/>
         </div>
     )
 }

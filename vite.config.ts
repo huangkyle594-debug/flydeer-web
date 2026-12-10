@@ -27,4 +27,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // 浏览器只访问开发服务器。以 /api 开头的请求转到本地后端。
+  // 页面和接口同一源，不再触发跨域。只在 vite dev 时生效，打包结果不含这段配置。
+  // 要让请求走进这里，.env.development 的 VITE_API_BASE_URL 必须是 /，不能写 http://localhost:8080。
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
 })

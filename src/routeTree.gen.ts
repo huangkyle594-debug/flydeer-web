@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as HomeRouteImport } from './routes/_home'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
+import { Route as OauthCallbackRouteImport } from './routes/oauth/callback'
 import { Route as StructMindIndexRouteImport } from './routes/struct-mind/index'
 import { Route as HomeAccountIndexRouteImport } from './routes/_home/account/index'
 import { Route as HomeDocIndexRouteImport } from './routes/_home/doc/index'
@@ -23,6 +24,11 @@ const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => HomeRoute,
+} as any)
+const OauthCallbackRoute = OauthCallbackRouteImport.update({
+  id: '/oauth/callback',
+  path: '/oauth/callback',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const StructMindIndexRoute = StructMindIndexRouteImport.update({
   id: '/struct-mind/',
@@ -42,11 +48,13 @@ const HomeDocIndexRoute = HomeDocIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
+  '/oauth/callback': typeof OauthCallbackRoute
   '/struct-mind/': typeof StructMindIndexRoute
   '/account/': typeof HomeAccountIndexRoute
   '/doc/': typeof HomeDocIndexRoute
 }
 export interface FileRoutesByTo {
+  '/oauth/callback': typeof OauthCallbackRoute
   '/': typeof HomeIndexRoute
   '/struct-mind': typeof StructMindIndexRoute
   '/account': typeof HomeAccountIndexRoute
@@ -55,6 +63,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_home': typeof HomeRouteWithChildren
+  '/oauth/callback': typeof OauthCallbackRoute
   '/_home/': typeof HomeIndexRoute
   '/struct-mind/': typeof StructMindIndexRoute
   '/_home/account/': typeof HomeAccountIndexRoute
@@ -62,12 +71,13 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/struct-mind/' | '/account/' | '/doc/'
+  fullPaths: '/' | '/oauth/callback' | '/struct-mind/' | '/account/' | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/struct-mind' | '/account' | '/doc'
+  to: '/oauth/callback' | '/' | '/struct-mind' | '/account' | '/doc'
   id:
     | '__root__'
     | '/_home'
+    | '/oauth/callback'
     | '/_home/'
     | '/struct-mind/'
     | '/_home/account/'
@@ -76,6 +86,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   HomeRoute: typeof HomeRouteWithChildren
+  OauthCallbackRoute: typeof OauthCallbackRoute
   StructMindIndexRoute: typeof StructMindIndexRoute
 }
 
@@ -94,6 +105,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof HomeIndexRouteImport
       parentRoute: typeof HomeRoute
+    }
+    '/oauth/callback': {
+      id: '/oauth/callback'
+      path: '/oauth/callback'
+      fullPath: '/oauth/callback'
+      preLoaderRoute: typeof OauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/struct-mind/': {
       id: '/struct-mind/'
@@ -135,6 +153,7 @@ const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRouteWithChildren,
+  OauthCallbackRoute: OauthCallbackRoute,
   StructMindIndexRoute: StructMindIndexRoute,
 }
 export const routeTree = rootRouteImport
