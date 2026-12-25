@@ -11,8 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as HomeRouteImport } from './routes/_home'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
+import { Route as FlowIndexRouteImport } from './routes/flow/index'
 import { Route as OauthCallbackRouteImport } from './routes/oauth/callback'
-import { Route as StructMindIndexRouteImport } from './routes/struct-mind/index'
 import { Route as HomeAccountIndexRouteImport } from './routes/_home/account/index'
 import { Route as HomeDocIndexRouteImport } from './routes/_home/doc/index'
 
@@ -25,14 +25,14 @@ const HomeIndexRoute = HomeIndexRouteImport.update({
   path: '/',
   getParentRoute: () => HomeRoute,
 } as any)
+const FlowIndexRoute = FlowIndexRouteImport.update({
+  id: '/flow/',
+  path: '/flow/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthCallbackRoute = OauthCallbackRouteImport.update({
   id: '/oauth/callback',
   path: '/oauth/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StructMindIndexRoute = StructMindIndexRouteImport.update({
-  id: '/struct-mind/',
-  path: '/struct-mind/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HomeAccountIndexRoute = HomeAccountIndexRouteImport.update({
@@ -49,14 +49,14 @@ const HomeDocIndexRoute = HomeDocIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
   '/oauth/callback': typeof OauthCallbackRoute
-  '/struct-mind/': typeof StructMindIndexRoute
+  '/flow/': typeof FlowIndexRoute
   '/account/': typeof HomeAccountIndexRoute
   '/doc/': typeof HomeDocIndexRoute
 }
 export interface FileRoutesByTo {
   '/oauth/callback': typeof OauthCallbackRoute
   '/': typeof HomeIndexRoute
-  '/struct-mind': typeof StructMindIndexRoute
+  '/flow': typeof FlowIndexRoute
   '/account': typeof HomeAccountIndexRoute
   '/doc': typeof HomeDocIndexRoute
 }
@@ -65,21 +65,21 @@ export interface FileRoutesById {
   '/_home': typeof HomeRouteWithChildren
   '/oauth/callback': typeof OauthCallbackRoute
   '/_home/': typeof HomeIndexRoute
-  '/struct-mind/': typeof StructMindIndexRoute
+  '/flow/': typeof FlowIndexRoute
   '/_home/account/': typeof HomeAccountIndexRoute
   '/_home/doc/': typeof HomeDocIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/oauth/callback' | '/struct-mind/' | '/account/' | '/doc/'
+  fullPaths: '/' | '/oauth/callback' | '/flow/' | '/account/' | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/oauth/callback' | '/' | '/struct-mind' | '/account' | '/doc'
+  to: '/oauth/callback' | '/' | '/flow' | '/account' | '/doc'
   id:
     | '__root__'
     | '/_home'
     | '/oauth/callback'
     | '/_home/'
-    | '/struct-mind/'
+    | '/flow/'
     | '/_home/account/'
     | '/_home/doc/'
   fileRoutesById: FileRoutesById
@@ -87,7 +87,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   HomeRoute: typeof HomeRouteWithChildren
   OauthCallbackRoute: typeof OauthCallbackRoute
-  StructMindIndexRoute: typeof StructMindIndexRoute
+  FlowIndexRoute: typeof FlowIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -106,18 +106,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeIndexRouteImport
       parentRoute: typeof HomeRoute
     }
+    '/flow/': {
+      id: '/flow/'
+      path: '/flow'
+      fullPath: '/flow/'
+      preLoaderRoute: typeof FlowIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/callback': {
       id: '/oauth/callback'
       path: '/oauth/callback'
       fullPath: '/oauth/callback'
       preLoaderRoute: typeof OauthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/struct-mind/': {
-      id: '/struct-mind/'
-      path: '/struct-mind'
-      fullPath: '/struct-mind/'
-      preLoaderRoute: typeof StructMindIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_home/account/': {
@@ -154,7 +154,7 @@ const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRouteWithChildren,
   OauthCallbackRoute: OauthCallbackRoute,
-  StructMindIndexRoute: StructMindIndexRoute,
+  FlowIndexRoute: FlowIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

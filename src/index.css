@@ -1,7 +1,61 @@
+@layer theme, base, xyflow, components, utilities;
+
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@xyflow/react/style.css";
+
+@layer components {
+    .flow-editor .react-flow__node-shape {
+        padding: 0;
+        border: none;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .flow-editor .react-flow__handle.connect-body {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        transform: none;
+        opacity: 0;
+    }
+
+    .flow-editor:not([data-tool='connect']) .react-flow__handle {
+        pointer-events: none;
+    }
+
+    .flow-editor .react-flow__controls {
+        overflow: hidden;
+        border: 1px solid #323f49;
+        border-radius: 0.75rem;
+        box-shadow: none;
+    }
+
+    .flow-editor .react-flow__controls-button {
+        border-bottom-color: #323f49;
+        background: #1a2026;
+        fill: #e7edf2;
+    }
+
+    .flow-editor .react-flow__controls-button:hover {
+        background: #222b33;
+    }
+
+    .flow-editor .react-flow__attribution {
+        background: transparent;
+    }
+
+    .flow-editor .react-flow__attribution a {
+        color: #8d98a4;
+    }
+}
 
 @layer base {
     * {
