@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as DocIndexRouteImport } from './routes/doc/index'
 import { Route as DocSlugRouteImport } from './routes/doc/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocIndexRoute = DocIndexRouteImport.update({
@@ -31,30 +37,34 @@ const DocSlugRoute = DocSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/doc/$slug': typeof DocSlugRoute
   '/doc/': typeof DocIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/doc/$slug': typeof DocSlugRoute
   '/doc': typeof DocIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/doc/$slug': typeof DocSlugRoute
   '/doc/': typeof DocIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/doc/$slug' | '/doc/'
+  fullPaths: '/' | '/account' | '/doc/$slug' | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/doc/$slug' | '/doc'
-  id: '__root__' | '/' | '/doc/$slug' | '/doc/'
+  to: '/' | '/account' | '/doc/$slug' | '/doc'
+  id: '__root__' | '/' | '/account' | '/doc/$slug' | '/doc/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   DocSlugRoute: typeof DocSlugRoute
   DocIndexRoute: typeof DocIndexRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/doc/': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   DocSlugRoute: DocSlugRoute,
   DocIndexRoute: DocIndexRoute,
 }

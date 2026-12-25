@@ -96,6 +96,16 @@
   color-scheme: dark;
 }
 
+@font-face {
+  font-family: 'YouSheBiaoTiHei';
+  src:
+    url('./assets/fonts/YouSheBiaoTiHei-Regular.woff2') format('woff2'),
+    url('./assets/fonts/YouSheBiaoTiHei-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

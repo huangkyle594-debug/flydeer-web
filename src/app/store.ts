@@ -1,8 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit'
-import {
-  AUTH_STORAGE_KEY,
-  authReducer,
-} from '@/features/auth/auth-slice.ts'
+import { authReducer } from '@/features/auth/auth-slice.ts'
+import { writeStoredProfile } from '@/features/auth/profile.ts'
 import { themeReducer } from '@/features/theme/theme-slice.ts'
 
 export const store = configureStore({
@@ -12,17 +10,13 @@ export const store = configureStore({
   },
 })
 
-let persistedUsername = store.getState().auth.username
+let persistedProfile = store.getState().auth.profile
 
 store.subscribe(() => {
-  const username = store.getState().auth.username
-  if (username === persistedUsername) return
-  persistedUsername = username
-  if (username) {
-    localStorage.setItem(AUTH_STORAGE_KEY, username)
-  } else {
-    localStorage.removeItem(AUTH_STORAGE_KEY)
-  }
+  const profile = store.getState().auth.profile
+  if (profile === persistedProfile) return
+  persistedProfile = profile
+  writeStoredProfile(profile)
 })
 
 export type RootState = ReturnType<typeof store.getState>

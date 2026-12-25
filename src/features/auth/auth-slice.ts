@@ -1,27 +1,28 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-
-export const AUTH_STORAGE_KEY = 'username'
+import {
+  readStoredProfile,
+  type UserProfile,
+} from '@/features/auth/profile.ts'
 
 export interface AuthState {
-  username: string | null
-}
-
-export function readStoredUsername(): string | null {
-  return localStorage.getItem(AUTH_STORAGE_KEY)
+  profile: UserProfile | null
 }
 
 const authSlice = createSlice({
   name: 'auth',
-  initialState: { username: readStoredUsername() } satisfies AuthState,
+  initialState: { profile: readStoredProfile() } satisfies AuthState,
   reducers: {
-    login(state, action: PayloadAction<string>) {
-      state.username = action.payload
+    login(state, action: PayloadAction<UserProfile>) {
+      state.profile = action.payload
+    },
+    updateProfile(state, action: PayloadAction<UserProfile>) {
+      state.profile = action.payload
     },
     logout(state) {
-      state.username = null
+      state.profile = null
     },
   },
 })
 
-export const { login, logout } = authSlice.actions
+export const { login, logout, updateProfile } = authSlice.actions
 export const authReducer = authSlice.reducer

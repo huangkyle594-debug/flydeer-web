@@ -31,6 +31,10 @@ import { Separator } from '@/components/ui/separator.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import { login } from '@/features/auth/auth-slice.ts'
 import {
+  createOauthProfile,
+  createPhoneProfile,
+} from '@/features/auth/profile.ts'
+import {
   CODE_PATTERN,
   PHONE_PATTERN,
   SEND_COOLDOWN_SECONDS,
@@ -94,7 +98,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
   useEffect(() => {
     if (!oauthProvider) return
     const timer = window.setTimeout(() => {
-      dispatch(login(oauthProvider))
+      dispatch(login(createOauthProfile(oauthProvider)))
       toast.success('登录成功', { description: '欢迎回到飞天小鹭。' })
       onOpenChange(false)
       resetSession()
@@ -108,7 +112,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
   }
 
   function completeLogin(username: string) {
-    dispatch(login(username))
+    dispatch(login(createPhoneProfile(username)))
     toast.success('登录成功', { description: '欢迎回到飞天小鹭。' })
     onOpenChange(false)
     resetSession()
