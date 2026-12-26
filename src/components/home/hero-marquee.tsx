@@ -114,7 +114,7 @@ export function HeroMarquee() {
                   <p
                     key={`${copy}-${item.text}`}
                     className={
-                      item.bright ? 'text-[#22d3eef2]' : 'text-[#0891b2cc]'
+                      item.bright ? 'text-primary/95' : 'text-horizon/80'
                     }
                   >
                     {item.text}

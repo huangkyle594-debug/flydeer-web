@@ -10,7 +10,7 @@ export interface UserProfile {
   bio: string | null
 }
 
-export interface UserProfileVO {
+export interface UserProfileResponse {
   userId: number
   channel: LoginChannel
   name: string
@@ -35,7 +35,7 @@ export function profileInitial(name: string) {
   return trimmed ? trimmed.slice(0, 1) : '用'
 }
 
-export function normalizeProfile(profile: UserProfileVO): UserProfile {
+export function normalizeProfile(profile: UserProfileResponse): UserProfile {
   return {
     userId: profile.userId,
     channel: profile.channel,

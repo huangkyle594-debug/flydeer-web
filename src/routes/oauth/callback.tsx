@@ -13,7 +13,7 @@ import { completeLogin } from '@/features/auth/session.ts'
 import { apiErrorMessage } from '@/lib/http.ts'
 
 export const Route = createFileRoute('/oauth/callback')({
-  component: OauthCallbackPage,
+  component: OAuthCallbackPage,
 })
 
 function readAccessTokenFromHash() {
@@ -24,7 +24,7 @@ function readAccessTokenFromHash() {
   return token ? decodeURIComponent(token) : null
 }
 
-function OauthCallbackPage() {
+function OAuthCallbackPage() {
   const navigate = useNavigate()
   const [accessToken] = useState(readAccessTokenFromHash)
   const [error, setError] = useState<string | null>(null)

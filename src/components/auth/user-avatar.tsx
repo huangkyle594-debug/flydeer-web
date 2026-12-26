@@ -5,8 +5,8 @@ import {
   AvatarFallback,
   AvatarImage,
 } from '@/components/ui/avatar.tsx'
-import { profileInitial, type UserProfile } from '@/features/auth/profile.ts'
-import { cn } from 'cn'
+import { profileInitial, type UserProfile } from '@/features/user/profile.ts'
+import { cn } from '@/lib/utils.ts'
 
 interface UserAvatarProps {
   profile: UserProfile
@@ -28,7 +28,7 @@ export function UserAvatar({ profile, className }: UserAvatarProps) {
         {profileInitial(profile.name)}
       </AvatarFallback>
       {profile.verified ? (
-        <AvatarBadge className="size-3.5 bg-[#16a34a] text-white">
+        <AvatarBadge className="size-3.5 bg-success text-success-foreground">
           <CheckIcon />
         </AvatarBadge>
       ) : null}

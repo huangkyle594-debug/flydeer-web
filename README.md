@@ -1,75 +1,46 @@
-# React + TypeScript + Vite
+# 飞天小鹭
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+站点前端。React + TypeScript + Vite，路由用 TanStack Router，接口缓存用 TanStack Query，登录态用 Redux。
 
-Currently, two official plugins are available:
+## 运行
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+需要 Node 22。
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+开发时 `VITE_API_BASE_URL=/`，Vite 把 `/api` 代理到 `http://localhost:8080`。生产环境按实际网关改 `.env.production`。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 常用命令
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
 ```
+
+## 目录
+
+```text
+src/
+  app/                 store 和类型化 hooks
+  routes/              页面路由，loader 里预取
+  features/auth        登录、刷新、登出、token 会话
+  features/user        当前用户、资料、绑手机、注销
+  features/delegation  代理关系
+  features/docs        文档目录和正文
+  components/ui        shadcn 基础件
+  components/layout    页头、页脚、页面容器
+  components/auth      登录和账号菜单
+  components/account   账户页
+  lib/                 请求、环境变量、通用工具
+```
+
+接口数据放 Query。Redux 只保留登录状态。`src/routeTree.gen.ts` 由路由插件生成，不要手写。
+
+## 环境变量
+
+复制 `.env.example`。本地开发用 `.env.development`，不要提交 `.env` 文件。

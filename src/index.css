@@ -40,10 +40,19 @@
   --color-background: var(--background);
   --color-header: var(--header);
   --color-header-border: var(--header-border);
+  --color-header-title: var(--header-title);
   --color-nav: var(--nav);
   --color-nav-hover: var(--nav-hover);
   --color-filing: var(--filing);
   --color-horizon: var(--horizon);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-hero-title: var(--hero-title);
+  --color-doc-heading: var(--doc-heading);
+  --color-doc-muted: var(--doc-muted);
+  --color-product-disabled: var(--product-disabled);
+  --color-product-disabled-bg: var(--product-disabled-bg);
+  --color-product-disabled-text: var(--product-disabled-text);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -75,10 +84,19 @@
   --ring: #22d3ee;
   --header: #101c22;
   --header-border: #1c333c;
+  --header-title: #e6edf3;
   --nav: #8eacb6;
   --nav-hover: #17303a;
   --filing: #5f7c88;
   --horizon: #0891b2;
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+  --hero-title: #f4fbfd;
+  --doc-heading: #d7eef4;
+  --doc-muted: #a8c5cf;
+  --product-disabled: #2a4552;
+  --product-disabled-bg: #0d171c;
+  --product-disabled-text: #7f9aa6;
   --chart-1: #22d3ee;
   --chart-2: #0891b2;
   --chart-3: #8eacb6;
@@ -94,16 +112,6 @@
   --sidebar-border: #1c333c;
   --sidebar-ring: #22d3ee;
   color-scheme: dark;
-}
-
-@font-face {
-  font-family: 'YouSheBiaoTiHei';
-  src:
-    url('./assets/fonts/YouSheBiaoTiHei-Regular.woff2') format('woff2'),
-    url('./assets/fonts/YouSheBiaoTiHei-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
 }
 
 @layer base {
@@ -170,13 +178,13 @@
     margin-bottom: 8px;
     overflow: hidden;
     border-radius: 10px;
-    background: #101c22;
+    background: var(--header);
     padding: 10px 12px;
   }
 
   .doc-table th,
   .doc-table td {
-    border-color: #1c333c;
+    border-color: var(--header-border);
     padding: 6px 0;
   }
 }

@@ -7,7 +7,7 @@ const components: Components = {
     <h1 className="text-[28px] leading-10 font-bold text-foreground">{children}</h1>
   ),
   h2: ({ children }) => (
-    <h2 className="mt-6 border-b border-[#233039] pb-1.5 text-[22px] leading-8 font-bold text-foreground">
+    <h2 className="mt-6 border-b border-header-border pb-1.5 text-[22px] leading-8 font-bold text-foreground">
       {children}
     </h2>
   ),

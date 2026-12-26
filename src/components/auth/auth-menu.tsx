@@ -8,37 +8,37 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx'
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from '@/components/ui/field.tsx'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { Separator } from '@/components/ui/separator.tsx'
 import { Skeleton } from '@/components/ui/skeleton.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
 import { LoginDialog } from '@/components/auth/login-dialog.tsx'
 import { UserAvatar } from '@/components/auth/user-avatar.tsx'
-import { logoutCurrentSession, saveProfile } from '@/features/auth/session.ts'
-import { type UserProfile } from '@/features/auth/profile.ts'
+import { useCurrentUser } from '@/features/auth/use-auth.ts'
+import { logoutCurrentSession } from '@/features/auth/session.ts'
+import { saveProfile } from '@/features/user/actions.ts'
+import { type UserProfile } from '@/features/user/profile.ts'
+import {
+  MAX_BIO_LENGTH,
+  MAX_NICKNAME_LENGTH,
+  validateBio,
+  validateNickname,
+} from '@/features/user/profile-rules.ts'
 import { apiErrorMessage } from '@/lib/http.ts'
-import { useAppSelector } from '@/app/hooks.ts'
-import { cn } from 'cn'
-
-const authButtonClassName =
-  'h-8 max-w-[140px] rounded-[10px] px-2.5 py-1.5 text-sm hover:bg-primary/90'
-
-const MAX_NAME_LENGTH = 10
-const MAX_BIO_LENGTH = 200
+import { cn } from '@/lib/utils.ts'
 
 export function AuthMenu() {
-  const status = useAppSelector((state) => state.auth.status)
-  const profile = useAppSelector((state) => state.auth.profile)
+  const { status, profile, isLoading, error } = useCurrentUser()
   const [loginOpen, setLoginOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
-  if (status === 'restoring') {
-    return <Skeleton className="h-8 w-16 rounded-[10px]" />
+  if (status === 'restoring' || isLoading) {
+    return <Skeleton className="h-8 w-16 rounded-lg" />
+  }
+
+  if (error) {
+    return <span className="text-xs text-destructive">资料加载失败</span>
   }
 
   if (profile) {
@@ -64,13 +64,9 @@ export function AuthMenu() {
             onAccount={() => setMenuOpen(false)}
             onLogout={() => {
               setMenuOpen(false)
-              void logoutCurrentSession()
-                .then(() => {
-                  toast.success('已退出登录')
-                })
-                .catch((error: unknown) => {
-                  toast.error(apiErrorMessage(error, '退出登录失败'))
-                })
+              void logoutCurrentSession().then(() => {
+                toast.success('已退出登录')
+              })
             }}
           />
         </DropdownMenuContent>
@@ -80,11 +76,7 @@ export function AuthMenu() {
 
   return (
     <>
-      <Button
-        type="button"
-        className={authButtonClassName}
-        onClick={() => setLoginOpen(true)}
-      >
+      <Button type="button" className="h-8 max-w-[140px] px-2.5" onClick={() => setLoginOpen(true)}>
         登录
       </Button>
       <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
@@ -125,7 +117,7 @@ function ProfileCard({
             className={cn(
               'inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs',
               profile.verified
-                ? 'bg-[#16a34a] text-white'
+                ? 'bg-success text-success-foreground'
                 : 'bg-card text-muted-foreground ring-1 ring-border',
             )}
           >
@@ -141,15 +133,14 @@ function ProfileCard({
         </div>
         <EditableField
           id="profile-menu-name"
-          label="名称"
+          label="昵称"
           value={profile.name}
-          maxLength={MAX_NAME_LENGTH}
-          emptyMessage="请输入名称"
-          lengthMessage={`名称最长 ${MAX_NAME_LENGTH} 个字符`}
+          maxLength={MAX_NICKNAME_LENGTH}
+          validate={validateNickname}
           disabled={!profile.verified}
-          disabledMessage="绑定手机号后才能修改名称"
+          disabledMessage="绑定手机号后才能修改昵称"
           onSave={async (name) => {
-            await saveField({ name }, '名称已更新')
+            await saveField({ name }, '昵称已更新')
           }}
         />
         <EditableField
@@ -159,8 +150,7 @@ function ProfileCard({
           maxLength={MAX_BIO_LENGTH}
           multiline
           allowEmpty
-          emptyMessage=""
-          lengthMessage={`简介最长 ${MAX_BIO_LENGTH} 个字符`}
+          validate={validateBio}
           displayValue={bio.trim() ? bio : '暂无简介'}
           disabled={!profile.verified}
           disabledMessage="绑定手机号后才能修改简介"
@@ -171,7 +161,7 @@ function ProfileCard({
       </div>
       <Separator />
       <div className="flex flex-col gap-2">
-        <Button asChild className="h-8 w-full rounded-[10px]">
+        <Button asChild className="h-8 w-full">
           <Link to="/account" onClick={onAccount}>
             账户管理
           </Link>
@@ -179,7 +169,7 @@ function ProfileCard({
         <Button
           type="button"
           variant="outline"
-          className="h-8 w-full rounded-[10px]"
+          className="h-8 w-full"
           onClick={onLogout}
         >
           退出登录
@@ -197,8 +187,7 @@ function EditableField({
   maxLength,
   multiline = false,
   allowEmpty = false,
-  emptyMessage,
-  lengthMessage,
+  validate,
   disabled = false,
   disabledMessage,
   onSave,
@@ -210,8 +199,7 @@ function EditableField({
   maxLength: number
   multiline?: boolean
   allowEmpty?: boolean
-  emptyMessage: string
-  lengthMessage: string
+  validate: (value: string) => string | null
   disabled?: boolean
   disabledMessage?: string
   onSave: (value: string) => Promise<void>
@@ -238,12 +226,9 @@ function EditableField({
 
   async function saveEdit() {
     const nextValue = draft.trim()
-    if (!allowEmpty && !nextValue) {
-      setError(emptyMessage)
-      return
-    }
-    if (nextValue.length > maxLength) {
-      setError(lengthMessage)
+    const validationError = allowEmpty && !nextValue ? null : validate(draft)
+    if (validationError) {
+      setError(validationError)
       return
     }
     if (nextValue === value.trim()) {

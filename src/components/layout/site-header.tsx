@@ -1,7 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { AuthMenu } from '@/components/auth/auth-menu.tsx'
 import { SocialIcon } from '@/components/layout/social-icon.tsx'
-import { cn } from 'cn'
+import { cn } from '@/lib/utils.ts'
 import logo from '@/assets/figma/logo.png'
 import github from '@/assets/figma/github.svg'
 import githubHover from '@/assets/figma/github-hover.svg'
@@ -31,7 +31,7 @@ export function SiteHeader() {
               height={32}
               className="size-8 object-cover"
             />
-            <span className="text-base leading-6 font-bold whitespace-nowrap text-[#e6edf3]">
+            <span className="text-base leading-6 font-bold whitespace-nowrap text-header-title">
               {site.name}
             </span>
           </Link>
@@ -47,7 +47,7 @@ export function SiteHeader() {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    'rounded-[10px] px-2.5 py-1.5 text-sm leading-5 font-medium whitespace-nowrap transition-colors duration-120',
+                    'rounded-lg px-2.5 py-1.5 text-sm leading-5 font-medium whitespace-nowrap transition-colors duration-150',
                     active
                       ? 'text-primary'
                       : 'text-nav hover:bg-nav-hover hover:text-foreground',

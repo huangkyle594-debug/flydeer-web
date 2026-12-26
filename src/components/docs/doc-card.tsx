@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card.tsx'
-import { cn } from 'cn'
+import { cn } from '@/lib/utils.ts'
 import docIcon from '@/assets/figma/doc-icon.svg'
 import docIconHover from '@/assets/figma/doc-icon-hover.svg'
 
@@ -31,7 +31,7 @@ export function DocCard({
         wide ? 'md:w-full' : 'md:w-[calc(50%-8px)]',
       )}
     >
-      <Card className="min-h-[94px] rounded-2xl border border-[#22d3ee2e] bg-[#101c22] py-5 ring-0 transition-colors duration-120 [--card-spacing:--spacing(5)] hover:border-[#22d3ee73] hover:bg-[#152830] hover:shadow-[0_4px_6px_#22d3ee14]">
+      <Card className="min-h-[94px] rounded-2xl border border-primary/18 bg-header py-5 ring-0 transition-colors duration-150 [--card-spacing:--spacing(5)] hover:border-primary/45 hover:bg-nav-hover hover:shadow-[0_4px_6px_color-mix(in_srgb,var(--primary)_8%,transparent)]">
         <CardHeader className="flex flex-row items-start gap-3 px-5">
           <span className="relative mt-0 size-5 shrink-0">
             <img
@@ -50,10 +50,10 @@ export function DocCard({
             />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <CardTitle className="text-base leading-6 font-medium text-foreground group-hover:text-[#f4fbfd]">
+            <CardTitle className="text-base leading-6 font-medium text-foreground group-hover:text-hero-title">
               {title}
             </CardTitle>
-            <CardDescription className="text-sm leading-[22px] text-muted-foreground group-hover:text-[#a8c5cf]">
+            <CardDescription className="text-sm leading-[22px] text-muted-foreground group-hover:text-doc-muted">
               {description}
             </CardDescription>
           </div>

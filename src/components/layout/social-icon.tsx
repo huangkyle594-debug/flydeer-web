@@ -19,7 +19,7 @@ export function SocialIcon({
       aria-label={label}
       target={external ? '_blank' : undefined}
       rel={external ? 'noreferrer' : undefined}
-      className="group relative flex size-8 shrink-0 items-center justify-center overflow-clip rounded-2xl border border-[#234048] bg-[#13242c] transition-colors duration-120 hover:border-[#22d3ee73] hover:bg-[#17303a]"
+      className="group relative flex size-8 shrink-0 items-center justify-center overflow-clip rounded-2xl border border-input bg-secondary transition-colors duration-150 hover:border-primary/45 hover:bg-nav-hover"
     >
       <img
         alt=""

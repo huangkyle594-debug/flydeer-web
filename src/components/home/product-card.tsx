@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card.tsx'
-import { cn } from 'cn'
+import { cn } from '@/lib/utils.ts'
 import arrow from '@/assets/figma/arrow-right.svg'
 import arrowHover from '@/assets/figma/arrow-right-hover.svg'
 
@@ -25,8 +25,8 @@ export function ProductCard({
       className={cn(
         'h-[116px] w-full max-w-none rounded-2xl py-5 ring-0 [--card-spacing:--spacing(5)] md:max-w-[373px]',
         disabled
-          ? 'border border-dashed border-[#2a4552] bg-[#0d171c]'
-          : 'border border-[#22d3ee52] bg-card transition-colors duration-120 hover:border-[#22d3ee9e] hover:bg-accent',
+          ? 'border border-dashed border-product-disabled bg-product-disabled-bg'
+          : 'border border-primary/32 bg-card transition-colors duration-150 hover:border-primary/62 hover:bg-accent',
       )}
     >
       <CardHeader className="flex flex-row items-start gap-4 px-5">
@@ -35,8 +35,8 @@ export function ProductCard({
             className={cn(
               'text-base leading-6',
               disabled
-                ? 'font-bold text-[#5f7c88]'
-                : 'font-medium text-foreground transition-colors duration-120 group-hover/card:text-primary',
+                ? 'font-bold text-filing'
+                : 'font-medium text-foreground transition-colors duration-150 group-hover/card:text-primary',
             )}
           >
             {title}
@@ -44,7 +44,7 @@ export function ProductCard({
           <CardDescription
             className={cn(
               'text-sm leading-[22px]',
-              disabled ? 'text-[#7f9aa6]' : 'text-muted-foreground',
+              disabled ? 'text-product-disabled-text' : 'text-muted-foreground',
             )}
           >
             {description}

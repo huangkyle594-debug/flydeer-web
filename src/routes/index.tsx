@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { HeroMarquee } from '@/components/home/hero-marquee.tsx'
 import { ProductCard } from '@/components/home/product-card.tsx'
+import { PageShell } from '@/components/layout/page-shell.tsx'
 import logo from '@/assets/figma/logo.png'
 import { site } from '@/lib/site.ts'
 
@@ -17,7 +18,7 @@ function HomePage() {
           'radial-gradient(ellipse 792px 369px at 50% 16%, #102a34 0%, #0a161c 42%, #070e12 100%)',
       }}
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-7 px-4 pt-5 pb-6 md:gap-10 md:px-6 md:pt-0 md:pb-10 xl:px-36">
+      <PageShell className="gap-7 pt-5 pb-6 md:gap-10 md:pt-0 md:pb-10">
         <div className="relative flex flex-col items-center gap-5 pt-12 pb-2 md:pt-16">
           <HeroMarquee />
           <div className="relative z-10 flex w-full flex-col items-center gap-3">
@@ -29,16 +30,10 @@ function HomePage() {
               className="size-24 rounded-2xl object-contain md:size-32"
             />
             <div className="flex w-full flex-col items-center gap-1.5">
-              <h1 className="w-full text-center font-['ZCOOL_KuaiLe'] text-[28px] leading-10 font-normal tracking-[0.12em] text-[#f4fbfd] sm:text-[43px] sm:leading-[54px] sm:tracking-[0.2em]">
+              <h1 className="w-full text-center font-['ZCOOL_KuaiLe'] text-[28px] leading-10 font-normal tracking-[0.12em] text-hero-title sm:text-[43px] sm:leading-[54px] sm:tracking-[0.2em]">
                 {site.title}
               </h1>
-              <div
-                className="h-px w-[240px] shadow-[0_0_12px_#22d3ee59] md:w-full md:max-w-[576px]"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(90deg, rgba(8, 145, 178, 0) 0%, rgb(8, 145, 178) 20%, rgb(34, 211, 238) 50%, rgb(8, 145, 178) 80%, rgba(8, 145, 178, 0) 100%)',
-                }}
-              />
+              <div className="h-px w-[240px] bg-[linear-gradient(90deg,transparent_0%,var(--horizon)_20%,var(--primary)_50%,var(--horizon)_80%,transparent_100%)] shadow-[0_0_12px_color-mix(in_srgb,var(--primary)_35%,transparent)] md:w-full md:max-w-[576px]" />
             </div>
           </div>
         </div>
@@ -58,7 +53,7 @@ function HomePage() {
             />
           </div>
         </div>
-      </div>
+      </PageShell>
     </section>
   )
 }

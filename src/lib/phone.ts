@@ -15,3 +15,7 @@ export function normalizePhone(raw: string) {
   }
   return digits.slice(0, 11)
 }
+
+export function normalizeSmsCode(raw: string) {
+  return raw.replace(/\D/g, '').slice(0, 6)
+}

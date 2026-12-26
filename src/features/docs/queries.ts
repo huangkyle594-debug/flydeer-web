@@ -8,11 +8,13 @@ import {
 export const docCatalogQueryOptions = queryOptions({
   queryKey: ['docs', 'catalog'],
   queryFn: fetchDocCatalog,
+  retry: false,
 })
 
 export function docMarkdownQueryOptions(slug: string) {
   return queryOptions({
     queryKey: ['docs', 'markdown', slug],
+    retry: false,
     queryFn: async () => {
       const catalog = await fetchDocCatalog()
       const doc = findDoc(catalog, slug)

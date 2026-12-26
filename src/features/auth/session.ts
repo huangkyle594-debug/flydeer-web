@@ -2,31 +2,31 @@ import { store } from '@/app/store.ts'
 import { queryClient } from '@/lib/query-client.ts'
 import { clearSession } from '@/lib/http.ts'
 import {
-  bindPhone,
-  deleteCurrentUser,
-  fetchCurrentUser,
-  loginWithSms,
-  logoutSession,
-  refreshSession,
-  updateCurrentUser,
-  type ProfilePatch,
-} from '@/features/auth/api.ts'
-import {
-  setAnonymous,
-  setAuthenticated,
-  updateProfile,
-} from '@/features/auth/auth-slice.ts'
-import { normalizeProfile } from '@/features/auth/profile.ts'
-import {
   clearLegacyAuthStorage,
   getAccessToken,
   setAccessToken,
-} from '@/features/auth/token-store.ts'
+} from '@/lib/access-token.ts'
+import {
+  loginWithSms,
+  logoutSession,
+  refreshSession,
+} from '@/features/auth/api.ts'
+import { setAnonymous, setAuthenticated } from '@/features/auth/auth-slice.ts'
+import { fetchCurrentUser } from '@/features/user/api.ts'
+import { currentUserQueryKey } from '@/features/user/queries.ts'
+import type { UserProfile } from '@/features/user/profile.ts'
 
 async function loadCurrentUser() {
   const profile = await fetchCurrentUser()
-  store.dispatch(setAuthenticated(profile))
+  queryClient.setQueryData(currentUserQueryKey, profile)
+  store.dispatch(setAuthenticated())
   return profile
+}
+
+export async function endSession() {
+  clearSession()
+  store.dispatch(setAnonymous())
+  queryClient.clear()
 }
 
 let restorePromise: Promise<void> | null = null
@@ -59,8 +59,7 @@ async function doRestoreSession() {
     }
     await loadCurrentUser()
   } catch {
-    clearSession()
-    store.dispatch(setAnonymous())
+    await endSession()
   }
 }
 
@@ -74,39 +73,20 @@ export async function loginBySms(phone: string, code: string) {
   return completeLogin(tokens.accessToken)
 }
 
-export async function saveProfile(patch: ProfilePatch) {
-  const result = await updateCurrentUser(patch)
-  if (result.accessToken) {
-    setAccessToken(result.accessToken)
-  }
-  const profile = normalizeProfile(result.profile)
-  store.dispatch(updateProfile(profile))
-  return profile
-}
-
-export async function completeBindPhone(phone: string, code: string) {
-  const tokens = await bindPhone(phone, code)
-  return completeLogin(tokens.accessToken)
-}
-
 export async function logoutCurrentSession() {
   try {
     await logoutSession()
-  } finally {
-    clearSession()
-    store.dispatch(setAnonymous())
-    queryClient.clear()
+  } catch {
+    // 服务端退出失败时仍清本地会话，避免界面停在已登录。
   }
-}
-
-export async function cancelCurrentAccount() {
-  await deleteCurrentUser()
-  clearSession()
-  store.dispatch(setAnonymous())
-  queryClient.clear()
+  await endSession()
 }
 
 export function markAnonymous() {
   store.dispatch(setAnonymous())
-  queryClient.removeQueries({ queryKey: ['delegations'] })
+  queryClient.clear()
+}
+
+export function readCachedProfile() {
+  return queryClient.getQueryData<UserProfile>(currentUserQueryKey) ?? null
 }

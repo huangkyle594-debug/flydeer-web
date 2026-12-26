@@ -3,7 +3,7 @@ import {
   clearAccessToken,
   getAccessToken,
   setAccessToken,
-} from '@/features/auth/token-store.ts'
+} from '@/lib/access-token.ts'
 
 export interface ApiFieldError {
   field: string
@@ -71,6 +71,16 @@ export function apiErrorMessage(error: unknown, fallback: string) {
   }
   if (error instanceof Error && error.message) return error.message
   return fallback
+}
+
+export function publicErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof ApiError) return fallback
+  if (!(error instanceof Error) || !error.message) return fallback
+  if (error.name === 'CancelledError' || error.message === 'CancelledError') {
+    return fallback
+  }
+  if (error.message.startsWith('GET ')) return fallback
+  return error.message
 }
 
 export function apiFieldErrors(error: unknown): ApiFieldError[] {
@@ -188,7 +198,7 @@ export async function request<T>(
     }
   }
 
-  if (SESSION_CLEAR_CODES.has(error.code) || error.code === 21003) {
+  if (SESSION_CLEAR_CODES.has(error.code)) {
     clearSession(error)
   }
 

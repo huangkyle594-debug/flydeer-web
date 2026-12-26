@@ -41,14 +41,3 @@ export function revokeDelegation(id: number) {
     method: 'DELETE',
   })
 }
-
-export function counterpartName(record: DelegateRecord, userId: number) {
-  return record.delegatorId === userId ? record.delegatedName : record.delegatorName
-}
-
-export function formatDelegateTime(value: number) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return String(value)
-  const pad = (part: number) => String(part).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}

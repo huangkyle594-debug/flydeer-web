@@ -12,7 +12,7 @@ export function SiteFooter() {
               key={link.slug}
               to="/doc/$slug"
               params={{ slug: link.slug }}
-              className="text-xs leading-4 text-nav transition-colors duration-120 hover:text-primary"
+              className="text-xs leading-4 text-nav transition-colors duration-150 hover:text-primary"
             >
               {link.title}
             </Link>
@@ -23,7 +23,7 @@ export function SiteFooter() {
             href={site.filings.police.href}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1 text-xs leading-4 text-filing transition-colors duration-120 hover:text-primary"
+            className="flex items-center gap-1 text-xs leading-4 text-filing transition-colors duration-150 hover:text-primary"
           >
             <img
               alt=""
@@ -38,7 +38,7 @@ export function SiteFooter() {
             href={site.filings.icp.href}
             target="_blank"
             rel="noreferrer"
-            className="text-xs leading-4 text-filing transition-colors duration-120 hover:text-primary"
+            className="text-xs leading-4 text-filing transition-colors duration-150 hover:text-primary"
           >
             {site.filings.icp.label}
           </a>
