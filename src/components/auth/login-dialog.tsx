@@ -29,11 +29,8 @@ import {
 } from '@/components/ui/input-group.tsx'
 import { Separator } from '@/components/ui/separator.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
-import { login } from '@/features/auth/auth-slice.ts'
-import {
-  createOauthProfile,
-  createPhoneProfile,
-} from '@/features/auth/profile.ts'
+import { fetchOauthAuthorizeUrl, sendLoginSmsCode } from '@/features/auth/api.ts'
+import { loginBySms } from '@/features/auth/session.ts'
 import {
   CODE_PATTERN,
   PHONE_PATTERN,
@@ -41,7 +38,7 @@ import {
   maskPhone,
   normalizePhone,
 } from '@/features/auth/phone.ts'
-import { useAppDispatch } from '@/app/hooks.ts'
+import { apiErrorMessage, apiFieldErrors } from '@/lib/http.ts'
 
 type OauthProvider = 'GitHub' | 'Gitee'
 
@@ -55,8 +52,11 @@ interface LoginDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
+function oauthProviderPath(provider: OauthProvider) {
+  return provider === 'GitHub' ? 'github' : 'gitee'
+}
+
 export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
-  const dispatch = useAppDispatch()
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -95,27 +95,16 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
     setSentPhone(null)
   }, [resetDraft])
 
-  useEffect(() => {
-    if (!oauthProvider) return
-    const timer = window.setTimeout(() => {
-      dispatch(login(createOauthProfile(oauthProvider)))
-      toast.success('登录成功', { description: '欢迎回到飞天小鹭。' })
-      onOpenChange(false)
-      resetSession()
-    }, 1400)
-    return () => window.clearTimeout(timer)
-  }, [dispatch, oauthProvider, onOpenChange, resetSession])
-
   function handleOpenChange(nextOpen: boolean) {
     onOpenChange(nextOpen)
     if (!nextOpen) resetDraft()
   }
 
-  function completeLogin(username: string) {
-    dispatch(login(createPhoneProfile(username)))
-    toast.success('登录成功', { description: '欢迎回到飞天小鹭。' })
-    onOpenChange(false)
-    resetSession()
+  function applyFieldErrors(error: unknown) {
+    for (const fieldError of apiFieldErrors(error)) {
+      if (fieldError.field === 'phone') setPhoneError(fieldError.message)
+      if (fieldError.field === 'code') setCodeError(fieldError.message)
+    }
   }
 
   function validatePhone() {
@@ -147,13 +136,25 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
     setPanelAlert(null)
     setCodeError(null)
     setHint('正在发送验证码，请稍候。')
-    await new Promise((resolve) => window.setTimeout(resolve, 700))
-    setSending(false)
-    setSentPhone(phone)
-    setCooldown(SEND_COOLDOWN_SECONDS)
-    const description = `验证码已发送至 ${maskPhone(phone)}，5 分钟内有效。`
-    setHint(description)
-    toast.success('验证码已发送', { description })
+    try {
+      await sendLoginSmsCode(phone)
+      setSentPhone(phone)
+      setCooldown(SEND_COOLDOWN_SECONDS)
+      const description = `验证码已发送至 ${maskPhone(phone)}，5 分钟内有效。`
+      setHint(description)
+      toast.success('验证码已发送', { description })
+    } catch (error) {
+      applyFieldErrors(error)
+      const description = apiErrorMessage(error, '验证码发送失败，请稍后重试。')
+      setHint(null)
+      setPanelAlert({
+        title: '验证码发送失败',
+        description,
+      })
+      toast.error('验证码发送失败', { description })
+    } finally {
+      setSending(false)
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -185,15 +186,40 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
     setPanelAlert(null)
     setCodeError(null)
     setHint('正在校验验证码。')
-    await new Promise((resolve) => window.setTimeout(resolve, 800))
-    completeLogin(maskPhone(phone))
+    try {
+      await loginBySms(phone, code)
+      toast.success('登录成功', { description: '欢迎回到飞天小鹭。' })
+      onOpenChange(false)
+      resetSession()
+    } catch (error) {
+      applyFieldErrors(error)
+      const description = apiErrorMessage(error, '登录失败，请稍后重试。')
+      setHint(null)
+      setPanelAlert({
+        title: '登录失败',
+        description,
+      })
+    } finally {
+      setLoggingIn(false)
+    }
   }
 
-  function handleOauth(provider: OauthProvider) {
+  async function handleOauth(provider: OauthProvider) {
     if (loggingIn || sending || oauthProvider) return
     if (!requireAgreement()) return
     setPanelAlert(null)
     setOauthProvider(provider)
+    try {
+      const result = await fetchOauthAuthorizeUrl(oauthProviderPath(provider))
+      window.location.href = result.authorizeUrl
+    } catch (error) {
+      setOauthProvider(null)
+      const description = apiErrorMessage(error, '无法开始第三方登录，请稍后重试。')
+      setPanelAlert({
+        title: '第三方登录失败',
+        description,
+      })
+    }
   }
 
   const sendLabel = sending
@@ -368,7 +394,9 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
                 variant="outline"
                 className="h-8 flex-1 rounded-[10px]"
                 disabled={busy}
-                onClick={() => handleOauth('GitHub')}
+                onClick={() => {
+                  void handleOauth('GitHub')
+                }}
               >
                 <img alt="" src={github} width={16} height={16} data-icon="inline-start" />
                 GitHub
@@ -378,7 +406,9 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
                 variant="outline"
                 className="h-8 flex-1 rounded-[10px]"
                 disabled={busy}
-                onClick={() => handleOauth('Gitee')}
+                onClick={() => {
+                  void handleOauth('Gitee')
+                }}
               >
                 <img alt="" src={gitee} width={16} height={16} data-icon="inline-start" />
                 Gitee

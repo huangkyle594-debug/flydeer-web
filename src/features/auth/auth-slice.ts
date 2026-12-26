@@ -1,28 +1,37 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import {
-  readStoredProfile,
-  type UserProfile,
-} from '@/features/auth/profile.ts'
+import type { UserProfile } from '@/features/auth/profile.ts'
+
+export type AuthStatus = 'restoring' | 'authenticated' | 'anonymous'
 
 export interface AuthState {
+  status: AuthStatus
   profile: UserProfile | null
+}
+
+const initialState: AuthState = {
+  status: 'restoring',
+  profile: null,
 }
 
 const authSlice = createSlice({
   name: 'auth',
-  initialState: { profile: readStoredProfile() } satisfies AuthState,
+  initialState,
   reducers: {
-    login(state, action: PayloadAction<UserProfile>) {
+    setAuthenticated(state, action: PayloadAction<UserProfile>) {
+      state.status = 'authenticated'
       state.profile = action.payload
+    },
+    setAnonymous(state) {
+      state.status = 'anonymous'
+      state.profile = null
     },
     updateProfile(state, action: PayloadAction<UserProfile>) {
+      if (state.status !== 'authenticated') return
       state.profile = action.payload
-    },
-    logout(state) {
-      state.profile = null
     },
   },
 })
 
-export const { login, logout, updateProfile } = authSlice.actions
+export const { setAuthenticated, setAnonymous, updateProfile } =
+  authSlice.actions
 export const authReducer = authSlice.reducer

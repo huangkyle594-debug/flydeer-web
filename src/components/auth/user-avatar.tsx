@@ -1,5 +1,10 @@
 import { CheckIcon } from 'lucide-react'
-import { Avatar, AvatarBadge, AvatarFallback } from '@/components/ui/avatar.tsx'
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarImage,
+} from '@/components/ui/avatar.tsx'
 import { profileInitial, type UserProfile } from '@/features/auth/profile.ts'
 import { cn } from 'cn'
 
@@ -16,7 +21,10 @@ export function UserAvatar({ profile, className }: UserAvatarProps) {
         className,
       )}
     >
-      <AvatarFallback className="bg-primary text-sm font-medium text-primary-foreground">
+      {profile.avatarUrl ? (
+        <AvatarImage src={profile.avatarUrl} alt="" />
+      ) : null}
+      <AvatarFallback className="bg-primary text-sm font-medium text-black">
         {profileInitial(profile.name)}
       </AvatarFallback>
       {profile.verified ? (

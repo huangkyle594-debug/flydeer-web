@@ -15,28 +15,31 @@ import {
 } from '@/components/ui/field.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { Separator } from '@/components/ui/separator.tsx'
+import { Skeleton } from '@/components/ui/skeleton.tsx'
 import { Textarea } from '@/components/ui/textarea.tsx'
 import { LoginDialog } from '@/components/auth/login-dialog.tsx'
 import { UserAvatar } from '@/components/auth/user-avatar.tsx'
-import { logout, updateProfile } from '@/features/auth/auth-slice.ts'
-import {
-  DEFAULT_PROFILE_BIO,
-  type UserProfile,
-} from '@/features/auth/profile.ts'
-import { useAppDispatch, useAppSelector } from '@/app/hooks.ts'
+import { logoutCurrentSession, saveProfile } from '@/features/auth/session.ts'
+import { type UserProfile } from '@/features/auth/profile.ts'
+import { apiErrorMessage } from '@/lib/http.ts'
+import { useAppSelector } from '@/app/hooks.ts'
 import { cn } from 'cn'
 
 const authButtonClassName =
   'h-8 max-w-[140px] rounded-[10px] px-2.5 py-1.5 text-sm hover:bg-primary/90'
 
-const MAX_NAME_LENGTH = 20
+const MAX_NAME_LENGTH = 10
 const MAX_BIO_LENGTH = 200
 
 export function AuthMenu() {
+  const status = useAppSelector((state) => state.auth.status)
   const profile = useAppSelector((state) => state.auth.profile)
-  const dispatch = useAppDispatch()
   const [loginOpen, setLoginOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+
+  if (status === 'restoring') {
+    return <Skeleton className="h-8 w-16 rounded-[10px]" />
+  }
 
   if (profile) {
     return (
@@ -61,10 +64,13 @@ export function AuthMenu() {
             onAccount={() => setMenuOpen(false)}
             onLogout={() => {
               setMenuOpen(false)
-              dispatch(logout())
-            }}
-            onSave={(nextProfile) => {
-              dispatch(updateProfile(nextProfile))
+              void logoutCurrentSession()
+                .then(() => {
+                  toast.success('已退出登录')
+                })
+                .catch((error: unknown) => {
+                  toast.error(apiErrorMessage(error, '退出登录失败'))
+                })
             }}
           />
         </DropdownMenuContent>
@@ -86,23 +92,26 @@ export function AuthMenu() {
   )
 }
 
-function displayBio(profile: UserProfile) {
-  if (profile.bio == null) return DEFAULT_PROFILE_BIO
-  return profile.bio
-}
-
 function ProfileCard({
   profile,
   onAccount,
   onLogout,
-  onSave,
 }: {
   profile: UserProfile
   onAccount: () => void
   onLogout: () => void
-  onSave: (profile: UserProfile) => void
 }) {
-  const bio = displayBio(profile)
+  const bio = profile.bio ?? ''
+
+  async function saveField(patch: { name?: string; bio?: string }, success: string) {
+    try {
+      await saveProfile(patch)
+      toast.success(success)
+    } catch (error) {
+      toast.error(apiErrorMessage(error, '保存失败'))
+      throw error
+    }
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -124,9 +133,6 @@ function ProfileCard({
           </span>
         </div>
       </div>
-      <p className="text-xs leading-[18px] text-muted-foreground">
-        {bio.trim() ? bio : '暂无简介'}
-      </p>
       <Separator />
       <div className="flex flex-col gap-2">
         <div className="flex gap-3 text-xs leading-[18px]">
@@ -140,9 +146,10 @@ function ProfileCard({
           maxLength={MAX_NAME_LENGTH}
           emptyMessage="请输入名称"
           lengthMessage={`名称最长 ${MAX_NAME_LENGTH} 个字符`}
-          onSave={(name) => {
-            onSave({ ...profile, name })
-            toast.success('名称已更新')
+          disabled={!profile.verified}
+          disabledMessage="绑定手机号后才能修改名称"
+          onSave={async (name) => {
+            await saveField({ name }, '名称已更新')
           }}
         />
         <EditableField
@@ -155,9 +162,10 @@ function ProfileCard({
           emptyMessage=""
           lengthMessage={`简介最长 ${MAX_BIO_LENGTH} 个字符`}
           displayValue={bio.trim() ? bio : '暂无简介'}
-          onSave={(nextBio) => {
-            onSave({ ...profile, bio: nextBio })
-            toast.success('简介已更新')
+          disabled={!profile.verified}
+          disabledMessage="绑定手机号后才能修改简介"
+          onSave={async (nextBio) => {
+            await saveField({ bio: nextBio }, '简介已更新')
           }}
         />
       </div>
@@ -191,6 +199,8 @@ function EditableField({
   allowEmpty = false,
   emptyMessage,
   lengthMessage,
+  disabled = false,
+  disabledMessage,
   onSave,
 }: {
   id: string
@@ -202,13 +212,20 @@ function EditableField({
   allowEmpty?: boolean
   emptyMessage: string
   lengthMessage: string
-  onSave: (value: string) => void
+  disabled?: boolean
+  disabledMessage?: string
+  onSave: (value: string) => Promise<void>
 }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   function startEdit() {
+    if (disabled) {
+      toast.message(disabledMessage ?? '当前不能修改')
+      return
+    }
     setDraft(value)
     setError(null)
     setEditing(true)
@@ -219,7 +236,7 @@ function EditableField({
     setError(null)
   }
 
-  function saveEdit() {
+  async function saveEdit() {
     const nextValue = draft.trim()
     if (!allowEmpty && !nextValue) {
       setError(emptyMessage)
@@ -229,11 +246,22 @@ function EditableField({
       setError(lengthMessage)
       return
     }
-    if (nextValue !== value.trim()) {
-      onSave(nextValue)
+    if (nextValue === value.trim()) {
+      setEditing(false)
+      setError(null)
+      return
     }
-    setEditing(false)
-    setError(null)
+
+    setSaving(true)
+    try {
+      await onSave(nextValue)
+      setEditing(false)
+      setError(null)
+    } catch (caught) {
+      setError(apiErrorMessage(caught, '保存失败'))
+    } finally {
+      setSaving(false)
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -245,7 +273,7 @@ function EditableField({
     }
     if (!multiline && event.key === 'Enter') {
       event.preventDefault()
-      saveEdit()
+      void saveEdit()
     }
   }
 
@@ -277,6 +305,7 @@ function EditableField({
           maxLength={maxLength}
           aria-invalid={Boolean(error) || undefined}
           autoFocus
+          disabled={saving}
           onChange={(event) => {
             setDraft(event.target.value)
             setError(null)
@@ -290,6 +319,7 @@ function EditableField({
           maxLength={maxLength}
           aria-invalid={Boolean(error) || undefined}
           autoFocus
+          disabled={saving}
           onChange={(event) => {
             setDraft(event.target.value)
             setError(null)
@@ -299,10 +329,10 @@ function EditableField({
       )}
       {error ? <FieldError>{error}</FieldError> : null}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" size="xs" onClick={cancelEdit}>
+        <Button type="button" variant="outline" size="xs" onClick={cancelEdit} disabled={saving}>
           取消
         </Button>
-        <Button type="button" size="xs" onClick={saveEdit}>
+        <Button type="button" size="xs" onClick={() => void saveEdit()} disabled={saving}>
           保存
         </Button>
       </div>

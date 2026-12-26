@@ -59,9 +59,26 @@ export function SiteHeader() {
             })}
           </nav>
           <div className="hidden items-center gap-0.5 md:flex">
-            <SocialIcon label="GitHub" src={github} hoverSrc={githubHover} />
-            <SocialIcon label="Gitee" src={gitee} hoverSrc={giteeHover} />
-            <SocialIcon label="邮件" src={mail} hoverSrc={mailHover} />
+            <SocialIcon
+              label="GitHub"
+              href={site.social.github}
+              src={github}
+              hoverSrc={githubHover}
+              external
+            />
+            <SocialIcon
+              label="Gitee"
+              href={site.social.gitee}
+              src={gitee}
+              hoverSrc={giteeHover}
+              external
+            />
+            <SocialIcon
+              label="邮件"
+              href={site.social.email}
+              src={mail}
+              hoverSrc={mailHover}
+            />
           </div>
         </div>
         <AuthMenu />

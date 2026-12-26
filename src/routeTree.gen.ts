@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as DocIndexRouteImport } from './routes/doc/index'
 import { Route as DocSlugRouteImport } from './routes/doc/$slug'
+import { Route as OauthCallbackRouteImport } from './routes/oauth/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,17 +35,24 @@ const DocSlugRoute = DocSlugRouteImport.update({
   path: '/doc/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthCallbackRoute = OauthCallbackRouteImport.update({
+  id: '/oauth/callback',
+  path: '/oauth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/doc/$slug': typeof DocSlugRoute
+  '/oauth/callback': typeof OauthCallbackRoute
   '/doc/': typeof DocIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/doc/$slug': typeof DocSlugRoute
+  '/oauth/callback': typeof OauthCallbackRoute
   '/doc': typeof DocIndexRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/doc/$slug': typeof DocSlugRoute
+  '/oauth/callback': typeof OauthCallbackRoute
   '/doc/': typeof DocIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/doc/$slug' | '/doc/'
+  fullPaths: '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/doc/$slug' | '/doc'
-  id: '__root__' | '/' | '/account' | '/doc/$slug' | '/doc/'
+  to: '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc'
+  id: '__root__' | '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   DocSlugRoute: typeof DocSlugRoute
+  OauthCallbackRoute: typeof OauthCallbackRoute
   DocIndexRoute: typeof DocIndexRoute
 }
 
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/callback': {
+      id: '/oauth/callback'
+      path: '/oauth/callback'
+      fullPath: '/oauth/callback'
+      preLoaderRoute: typeof OauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   DocSlugRoute: DocSlugRoute,
+  OauthCallbackRoute: OauthCallbackRoute,
   DocIndexRoute: DocIndexRoute,
 }
 export const routeTree = rootRouteImport

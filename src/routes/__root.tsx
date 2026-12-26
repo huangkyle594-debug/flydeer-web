@@ -5,6 +5,7 @@ import {
   Outlet,
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
+import { AuthBootstrap } from '@/components/auth/auth-bootstrap.tsx'
 import { SiteFooter } from '@/components/layout/site-footer.tsx'
 import { SiteHeader } from '@/components/layout/site-header.tsx'
 import { Toaster } from '@/components/ui/sonner.tsx'
@@ -49,6 +50,7 @@ function RootLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <AuthBootstrap />
       <SiteHeader />
       <main className="flex flex-1 flex-col">
         <Outlet />

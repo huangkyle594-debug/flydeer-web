@@ -29,7 +29,7 @@ function HomePage() {
               className="size-24 rounded-2xl object-contain md:size-32"
             />
             <div className="flex w-full flex-col items-center gap-1.5">
-              <h1 className="w-full text-center font-['YouSheBiaoTiHei'] text-[28px] leading-10 font-normal tracking-[0.12em] text-[#f4fbfd] sm:text-[43px] sm:leading-[54px] sm:tracking-[0.2em]">
+              <h1 className="w-full text-center font-['ZCOOL_KuaiLe'] text-[28px] leading-10 font-normal tracking-[0.12em] text-[#f4fbfd] sm:text-[43px] sm:leading-[54px] sm:tracking-[0.2em]">
                 {site.title}
               </h1>
               <div

@@ -2,6 +2,11 @@ export const site = {
   name: '飞天小鹭',
   title: 'AI时代的学思做',
   copyright: '© 2026 kyle 版权所有',
+  social: {
+    github: 'https://github.com/huangkyle594-debug?tab=repositories',
+    gitee: 'https://gitee.com/huangkyle594/projects',
+    email: 'mailto:sd_hws@alumni.sjtu.edu.cn',
+  },
   filings: {
     police: {
       label: '沪公网安备31010502008046号',
