@@ -10,7 +10,7 @@ import { currentUserQueryOptions } from '@/features/user/queries.ts'
 import { delegationsQueryOptions } from '@/features/delegation/queries.ts'
 import { apiErrorMessage } from '@/lib/http.ts'
 
-export const Route = createFileRoute('/account')({
+export const Route = createFileRoute('/_site/account')({
   beforeLoad: async () => {
     await waitForAuthReady()
     if (store.getState().auth.status !== 'authenticated') {

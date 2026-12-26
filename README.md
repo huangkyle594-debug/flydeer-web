@@ -28,12 +28,15 @@ npm run preview
 src/
   app/                 store 和类型化 hooks
   routes/              页面路由，loader 里预取
+    __root.tsx         应用壳，不含页头页脚
+    _site.tsx          站点布局，带页头页脚
+    _site/             站点页面
   features/auth        登录、刷新、登出、token 会话
   features/user        当前用户、资料、绑手机、注销
   features/delegation  代理关系
   features/docs        文档目录和正文
   components/ui        shadcn 基础件
-  components/layout    页头、页脚、页面容器
+  components/layout    页头、页脚、站点布局、页面容器
   components/auth      登录和账号菜单
   components/account   账户页
   lib/                 请求、环境变量、通用工具

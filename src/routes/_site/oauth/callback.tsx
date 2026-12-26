@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner.tsx'
 import { completeLogin } from '@/features/auth/session.ts'
 import { apiErrorMessage } from '@/lib/http.ts'
 
-export const Route = createFileRoute('/oauth/callback')({
+export const Route = createFileRoute('/_site/oauth/callback')({
   component: OAuthCallbackPage,
 })
 

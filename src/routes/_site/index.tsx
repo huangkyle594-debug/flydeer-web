@@ -5,7 +5,7 @@ import { PageShell } from '@/components/layout/page-shell.tsx'
 import logo from '@/assets/figma/logo.png'
 import { site } from '@/lib/site.ts'
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/_site/')({
   component: HomePage,
 })
 

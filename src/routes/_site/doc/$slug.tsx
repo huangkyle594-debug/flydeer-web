@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton.tsx'
 import { docMarkdownQueryOptions } from '@/features/docs/queries.ts'
 import { publicErrorMessage } from '@/lib/http.ts'
 
-export const Route = createFileRoute('/doc/$slug')({
+export const Route = createFileRoute('/_site/doc/$slug')({
   loader: ({ context: { queryClient }, params: { slug } }) =>
     queryClient.ensureQueryData(docMarkdownQueryOptions(slug)),
   pendingComponent: DocArticlePending,

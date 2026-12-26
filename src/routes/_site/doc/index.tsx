@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton.tsx'
 import { docCatalogQueryOptions } from '@/features/docs/queries.ts'
 import { publicErrorMessage } from '@/lib/http.ts'
 
-export const Route = createFileRoute('/doc/')({
+export const Route = createFileRoute('/_site/doc/')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(docCatalogQueryOptions),
   pendingComponent: DocCatalogPending,

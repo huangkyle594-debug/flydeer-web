@@ -9,122 +9,152 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
-import { Route as DocIndexRouteImport } from './routes/doc/index'
-import { Route as DocSlugRouteImport } from './routes/doc/$slug'
-import { Route as OauthCallbackRouteImport } from './routes/oauth/callback'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as SiteAccountRouteImport } from './routes/_site/account'
+import { Route as SiteDocIndexRouteImport } from './routes/_site/doc/index'
+import { Route as SiteDocSlugRouteImport } from './routes/_site/doc/$slug'
+import { Route as SiteOauthCallbackRouteImport } from './routes/_site/oauth/callback'
 
-const IndexRoute = IndexRouteImport.update({
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
-const AccountRoute = AccountRouteImport.update({
+const SiteAccountRoute = SiteAccountRouteImport.update({
   id: '/account',
   path: '/account',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
-const DocIndexRoute = DocIndexRouteImport.update({
+const SiteDocIndexRoute = SiteDocIndexRouteImport.update({
   id: '/doc/',
   path: '/doc/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
-const DocSlugRoute = DocSlugRouteImport.update({
+const SiteDocSlugRoute = SiteDocSlugRouteImport.update({
   id: '/doc/$slug',
   path: '/doc/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
-const OauthCallbackRoute = OauthCallbackRouteImport.update({
+const SiteOauthCallbackRoute = SiteOauthCallbackRouteImport.update({
   id: '/oauth/callback',
   path: '/oauth/callback',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SiteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/doc/$slug': typeof DocSlugRoute
-  '/oauth/callback': typeof OauthCallbackRoute
-  '/doc/': typeof DocIndexRoute
+  '/': typeof SiteIndexRoute
+  '/account': typeof SiteAccountRoute
+  '/doc/$slug': typeof SiteDocSlugRoute
+  '/oauth/callback': typeof SiteOauthCallbackRoute
+  '/doc/': typeof SiteDocIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/doc/$slug': typeof DocSlugRoute
-  '/oauth/callback': typeof OauthCallbackRoute
-  '/doc': typeof DocIndexRoute
+  '/account': typeof SiteAccountRoute
+  '/': typeof SiteIndexRoute
+  '/doc/$slug': typeof SiteDocSlugRoute
+  '/oauth/callback': typeof SiteOauthCallbackRoute
+  '/doc': typeof SiteDocIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/doc/$slug': typeof DocSlugRoute
-  '/oauth/callback': typeof OauthCallbackRoute
-  '/doc/': typeof DocIndexRoute
+  '/_site': typeof SiteRouteWithChildren
+  '/_site/account': typeof SiteAccountRoute
+  '/_site/': typeof SiteIndexRoute
+  '/_site/doc/$slug': typeof SiteDocSlugRoute
+  '/_site/oauth/callback': typeof SiteOauthCallbackRoute
+  '/_site/doc/': typeof SiteDocIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc'
-  id: '__root__' | '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc/'
+  to: '/account' | '/' | '/doc/$slug' | '/oauth/callback' | '/doc'
+  id:
+    | '__root__'
+    | '/_site'
+    | '/_site/account'
+    | '/_site/'
+    | '/_site/doc/$slug'
+    | '/_site/oauth/callback'
+    | '/_site/doc/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
-  DocSlugRoute: typeof DocSlugRoute
-  OauthCallbackRoute: typeof OauthCallbackRoute
-  DocIndexRoute: typeof DocIndexRoute
+  SiteRoute: typeof SiteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
     }
-    '/account': {
-      id: '/account'
+    '/_site/account': {
+      id: '/_site/account'
       path: '/account'
       fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteAccountRouteImport
+      parentRoute: typeof SiteRoute
     }
-    '/doc/': {
-      id: '/doc/'
+    '/_site/doc/': {
+      id: '/_site/doc/'
       path: '/doc'
       fullPath: '/doc/'
-      preLoaderRoute: typeof DocIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteDocIndexRouteImport
+      parentRoute: typeof SiteRoute
     }
-    '/doc/$slug': {
-      id: '/doc/$slug'
+    '/_site/doc/$slug': {
+      id: '/_site/doc/$slug'
       path: '/doc/$slug'
       fullPath: '/doc/$slug'
-      preLoaderRoute: typeof DocSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteDocSlugRouteImport
+      parentRoute: typeof SiteRoute
     }
-    '/oauth/callback': {
-      id: '/oauth/callback'
+    '/_site/oauth/callback': {
+      id: '/_site/oauth/callback'
       path: '/oauth/callback'
       fullPath: '/oauth/callback'
-      preLoaderRoute: typeof OauthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SiteOauthCallbackRouteImport
+      parentRoute: typeof SiteRoute
     }
   }
 }
 
+interface SiteRouteChildren {
+  SiteAccountRoute: typeof SiteAccountRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+  SiteDocSlugRoute: typeof SiteDocSlugRoute
+  SiteOauthCallbackRoute: typeof SiteOauthCallbackRoute
+  SiteDocIndexRoute: typeof SiteDocIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteAccountRoute: SiteAccountRoute,
+  SiteIndexRoute: SiteIndexRoute,
+  SiteDocSlugRoute: SiteDocSlugRoute,
+  SiteOauthCallbackRoute: SiteOauthCallbackRoute,
+  SiteDocIndexRoute: SiteDocIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
-  DocSlugRoute: DocSlugRoute,
-  OauthCallbackRoute: OauthCallbackRoute,
-  DocIndexRoute: DocIndexRoute,
+  SiteRoute: SiteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
