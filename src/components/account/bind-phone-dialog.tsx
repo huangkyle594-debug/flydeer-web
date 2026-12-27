@@ -4,7 +4,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
 import { FormDialog } from '@/components/form-dialog.tsx'
-import { useSmsCode } from '@/components/auth/use-sms-code.ts'
+import { useSmsCode } from '@/features/auth/use-sms-code.ts'
 import { sendBindPhoneCode } from '@/features/user/api.ts'
 import { completeBindPhone } from '@/features/user/actions.ts'
 import { apiErrorMessage, apiFieldErrors } from '@/lib/http.ts'

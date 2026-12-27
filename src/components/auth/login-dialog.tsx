@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/input-group.tsx'
 import { Separator } from '@/components/ui/separator.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
-import { useSmsCode } from '@/components/auth/use-sms-code.ts'
+import { useSmsCode } from '@/features/auth/use-sms-code.ts'
 import {
   fetchOAuthAuthorizeUrl,
   OAUTH_PROVIDER_LABEL,
