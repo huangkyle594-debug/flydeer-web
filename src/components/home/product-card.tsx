@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import {
   Card,
   CardAction,
@@ -13,14 +14,16 @@ interface ProductCardProps {
   title: string
   description: string
   disabled?: boolean
+  to?: '/struct-mind'
 }
 
 export function ProductCard({
   title,
   description,
   disabled = false,
+  to,
 }: ProductCardProps) {
-  return (
+  const card = (
     <Card
       className={cn(
         'h-[116px] w-full max-w-none rounded-2xl py-5 ring-0 [--card-spacing:--spacing(5)] md:max-w-[373px]',
@@ -70,5 +73,13 @@ export function ProductCard({
         )}
       </CardHeader>
     </Card>
+  )
+
+  if (!to || disabled) return card
+
+  return (
+    <Link to={to} className="w-full md:max-w-[373px]">
+      {card}
+    </Link>
   )
 }

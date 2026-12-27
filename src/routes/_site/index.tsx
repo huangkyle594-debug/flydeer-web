@@ -45,6 +45,7 @@ function HomePage() {
             <ProductCard
               title="结构化思维导图"
               description="以图组织思维，图中嵌图、层层深入，构建属于你的结构化知识网络。"
+              to="/struct-mind"
             />
             <ProductCard
               title="敬请期待"

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
+import { Route as StructMindRouteImport } from './routes/struct-mind'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteAccountRouteImport } from './routes/_site/account'
 import { Route as SiteDocIndexRouteImport } from './routes/_site/doc/index'
@@ -18,6 +19,11 @@ import { Route as SiteOauthCallbackRouteImport } from './routes/_site/oauth/call
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StructMindRoute = StructMindRouteImport.update({
+  id: '/struct-mind',
+  path: '/struct-mind',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteIndexRoute = SiteIndexRouteImport.update({
@@ -48,12 +54,14 @@ const SiteOauthCallbackRoute = SiteOauthCallbackRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
+  '/struct-mind': typeof StructMindRoute
   '/account': typeof SiteAccountRoute
   '/doc/$slug': typeof SiteDocSlugRoute
   '/oauth/callback': typeof SiteOauthCallbackRoute
   '/doc/': typeof SiteDocIndexRoute
 }
 export interface FileRoutesByTo {
+  '/struct-mind': typeof StructMindRoute
   '/account': typeof SiteAccountRoute
   '/': typeof SiteIndexRoute
   '/doc/$slug': typeof SiteDocSlugRoute
@@ -63,6 +71,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_site': typeof SiteRouteWithChildren
+  '/struct-mind': typeof StructMindRoute
   '/_site/account': typeof SiteAccountRoute
   '/_site/': typeof SiteIndexRoute
   '/_site/doc/$slug': typeof SiteDocSlugRoute
@@ -71,12 +80,25 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/doc/$slug' | '/oauth/callback' | '/doc/'
+  fullPaths:
+    | '/'
+    | '/struct-mind'
+    | '/account'
+    | '/doc/$slug'
+    | '/oauth/callback'
+    | '/doc/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/account' | '/' | '/doc/$slug' | '/oauth/callback' | '/doc'
+  to:
+    | '/struct-mind'
+    | '/account'
+    | '/'
+    | '/doc/$slug'
+    | '/oauth/callback'
+    | '/doc'
   id:
     | '__root__'
     | '/_site'
+    | '/struct-mind'
     | '/_site/account'
     | '/_site/'
     | '/_site/doc/$slug'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren
+  StructMindRoute: typeof StructMindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -95,6 +118,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/struct-mind': {
+      id: '/struct-mind'
+      path: '/struct-mind'
+      fullPath: '/struct-mind'
+      preLoaderRoute: typeof StructMindRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/': {
@@ -155,6 +185,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
+  StructMindRoute: StructMindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
