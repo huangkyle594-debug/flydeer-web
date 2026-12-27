@@ -1,4 +1,4 @@
-import { request } from '@/lib/http.ts'
+import { request, type HttpRequestOptions } from '@/lib/http.ts'
 
 export type DelegateStatus = 'PENDING' | 'ACCEPTED' | 'REVOKE'
 export type DelegateRelation = 'DELEGATOR' | 'DELEGATED'
@@ -16,11 +16,15 @@ export interface DelegateRecord {
 export function fetchDelegations(
   relation: DelegateRelation,
   statuses?: DelegateStatus[],
+  options?: HttpRequestOptions,
 ) {
   const params = new URLSearchParams()
   params.set('relation', relation)
   statuses?.forEach((status) => params.append('status', status))
-  return request<DelegateRecord[]>(`/api/v1/delegations?${params.toString()}`)
+  return request<DelegateRecord[]>(
+    `/api/v1/delegations?${params.toString()}`,
+    options,
+  )
 }
 
 export function createDelegation(delegatedUserId: number) {

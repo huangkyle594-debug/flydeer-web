@@ -10,7 +10,7 @@ import { publicErrorMessage } from '@/lib/http.ts'
 
 export const Route = createFileRoute('/_site/doc/')({
   loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(docCatalogQueryOptions),
+    queryClient.query({ ...docCatalogQueryOptions, staleTime: 'static' }),
   pendingComponent: DocCatalogPending,
   errorComponent: DocCatalogError,
   component: DocCatalogPage,

@@ -10,7 +10,10 @@ import { publicErrorMessage } from '@/lib/http.ts'
 
 export const Route = createFileRoute('/_site/doc/$slug')({
   loader: ({ context: { queryClient }, params: { slug } }) =>
-    queryClient.ensureQueryData(docMarkdownQueryOptions(slug)),
+    queryClient.query({
+      ...docMarkdownQueryOptions(slug),
+      staleTime: 'static',
+    }),
   pendingComponent: DocArticlePending,
   errorComponent: DocArticleError,
   component: DocArticlePage,

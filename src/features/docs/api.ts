@@ -1,4 +1,8 @@
-import { fetchPublicJson, fetchPublicText } from '@/lib/http.ts'
+import {
+  fetchPublicJson,
+  fetchPublicText,
+  type HttpRequestOptions,
+} from '@/lib/http.ts'
 
 export interface DocItem {
   slug: string
@@ -17,12 +21,12 @@ export interface DocCatalog {
   groups: DocGroup[]
 }
 
-export function fetchDocCatalog() {
-  return fetchPublicJson<DocCatalog>('/docs/catalog.json')
+export function fetchDocCatalog(options?: HttpRequestOptions) {
+  return fetchPublicJson<DocCatalog>('/docs/catalog.json', options)
 }
 
-export function fetchDocMarkdown(file: string) {
-  return fetchPublicText(`/docs/${file}`)
+export function fetchDocMarkdown(file: string, options?: HttpRequestOptions) {
+  return fetchPublicText(`/docs/${file}`, options)
 }
 
 export function findDoc(catalog: DocCatalog, slug: string) {

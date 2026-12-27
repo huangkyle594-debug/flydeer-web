@@ -1,4 +1,4 @@
-import { request } from '@/lib/http.ts'
+import { request, type HttpRequestOptions } from '@/lib/http.ts'
 import {
   normalizeProfile,
   type UserProfile,
@@ -20,8 +20,10 @@ export interface ProfilePatch {
   bio?: string
 }
 
-export async function fetchCurrentUser(): Promise<UserProfile> {
-  const profile = await request<UserProfileResponse>('/api/v1/users/me')
+export async function fetchCurrentUser(
+  options?: HttpRequestOptions,
+): Promise<UserProfile> {
+  const profile = await request<UserProfileResponse>('/api/v1/users/me', options)
   return normalizeProfile(profile)
 }
 

@@ -20,11 +20,20 @@ export const Route = createFileRoute('/_site/account')({
   loader: async ({ context: { queryClient } }) => {
     const profile =
       readCachedProfile() ??
-      (await queryClient.ensureQueryData(currentUserQueryOptions))
+      (await queryClient.query({
+        ...currentUserQueryOptions,
+        staleTime: 'static',
+      }))
     if (!profile.verified) return
     await Promise.all([
-      queryClient.ensureQueryData(delegationsQueryOptions('DELEGATOR')),
-      queryClient.ensureQueryData(delegationsQueryOptions('DELEGATED')),
+      queryClient.query({
+        ...delegationsQueryOptions('DELEGATOR'),
+        staleTime: 'static',
+      }),
+      queryClient.query({
+        ...delegationsQueryOptions('DELEGATED'),
+        staleTime: 'static',
+      }),
     ])
   },
   pendingComponent: AccountSkeleton,

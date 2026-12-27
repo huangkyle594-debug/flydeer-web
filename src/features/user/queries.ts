@@ -5,5 +5,5 @@ export const currentUserQueryKey = ['user', 'me'] as const
 
 export const currentUserQueryOptions = queryOptions({
   queryKey: currentUserQueryKey,
-  queryFn: fetchCurrentUser,
+  queryFn: ({ signal }) => fetchCurrentUser({ signal }),
 })
