@@ -1,69 +1,62 @@
 import {
   CircleIcon,
   DiamondIcon,
-  MousePointer2Icon,
   RectangleHorizontalIcon,
-  SplineIcon,
   SquareIcon,
   TypeIcon,
   Rows3Icon,
+  ListTreeIcon,
 } from 'lucide-react'
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@/components/ui/toggle-group.tsx'
+import { Button } from '@/components/ui/button.tsx'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip.tsx'
-import type { EditorTool } from '@/features/struct-mind/canvas.tsx'
+import { SHAPE_DRAG_TYPE } from '@/features/struct-mind/constants.ts'
+import { shapeLibrary, type ShapeIcon } from '@/features/struct-mind/shapes.ts'
 
-const tools: { id: EditorTool; label: string; icon: typeof SquareIcon }[] = [
-  { id: 'select', label: '选择', icon: MousePointer2Icon },
-  { id: 'rectangle', label: '矩形', icon: SquareIcon },
-  { id: 'rounded', label: '圆角矩形', icon: RectangleHorizontalIcon },
-  { id: 'ellipse', label: '椭圆', icon: CircleIcon },
-  { id: 'rhombus', label: '菱形', icon: DiamondIcon },
-  { id: 'text', label: '文本', icon: TypeIcon },
-  { id: 'swimlane', label: '泳道', icon: Rows3Icon },
-  { id: 'connector', label: '连线', icon: SplineIcon },
-]
+const icons: Record<ShapeIcon, typeof SquareIcon> = {
+  rectangle: SquareIcon,
+  rounded: RectangleHorizontalIcon,
+  ellipse: CircleIcon,
+  rhombus: DiamondIcon,
+  text: TypeIcon,
+  swimlane: Rows3Icon,
+  tree: ListTreeIcon,
+}
 
 export function StructMindPalette({
-  tool,
-  onToolChange,
+  onInsertShape,
 }: {
-  tool: EditorTool
-  onToolChange: (tool: EditorTool) => void
+  onInsertShape: (shapeId: string) => void
 }) {
   return (
-    <aside className="flex w-14 shrink-0 flex-col items-center border-r border-header-border bg-header py-3">
-      <ToggleGroup
-        type="single"
-        value={tool}
-        orientation="vertical"
-        variant="outline"
-        size="sm"
-        spacing={2}
-        onValueChange={(value) => {
-          if (value) onToolChange(value)
-        }}
-      >
-        {tools.map((item) => {
-          const Icon = item.icon
-          return (
-            <Tooltip key={item.id}>
-              <TooltipTrigger asChild>
-                <ToggleGroupItem value={item.id} aria-label={item.label}>
-                  <Icon />
-                </ToggleGroupItem>
-              </TooltipTrigger>
-              <TooltipContent side="right">{item.label}</TooltipContent>
-            </Tooltip>
-          )
-        })}
-      </ToggleGroup>
+    <aside className="flex w-14 shrink-0 flex-col items-center gap-2 border-r border-header-border bg-header py-3">
+      {shapeLibrary.map((shape) => {
+        const Icon = icons[shape.icon]
+        return (
+          <Tooltip key={shape.id}>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label={shape.title}
+                draggable
+                onClick={() => onInsertShape(shape.id)}
+                onDragStart={(event) => {
+                  event.dataTransfer.setData(SHAPE_DRAG_TYPE, shape.id)
+                  event.dataTransfer.effectAllowed = 'copy'
+                }}
+              >
+                <Icon />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">{shape.title}</TooltipContent>
+          </Tooltip>
+        )
+      })}
     </aside>
   )
 }

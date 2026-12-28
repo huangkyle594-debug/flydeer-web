@@ -160,20 +160,95 @@
 }
 
 .struct-mind-canvas {
-  position: relative;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   overflow: hidden;
-  background-color: var(--background);
+  touch-action: none;
+  overscroll-behavior: none;
+  background-color: var(--sm-canvas-bg, var(--background));
   background-image: radial-gradient(var(--header-border) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-size: var(--sm-grid-size, 10px) var(--sm-grid-size, 10px);
 }
 
-.struct-mind-canvas[data-tool]:not([data-tool='select']):not([data-tool='connector']) {
-  cursor: crosshair;
+.struct-mind-canvas[data-grid='off'] {
+  background-image: none;
+}
+
+.struct-mind-canvas[data-panning='true'] {
+  cursor: grab;
+}
+
+.struct-mind-canvas[data-panning='active'] {
+  cursor: grabbing;
 }
 
 .struct-mind-canvas .mxRubberband {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-color: #29b6f2;
+  background: color-mix(in srgb, #29b6f2 18%, transparent);
+}
+
+.struct-mind-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid var(--header-border);
+  background: transparent;
+}
+
+.struct-mind-page[hidden] {
+  display: none;
+}
+
+.struct-mind-hover {
+  z-index: 2;
+}
+
+.struct-mind-hover-arrow {
+  pointer-events: auto;
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  background: #29b6f2;
+  box-shadow: 0 0 0 1px #29b6f2;
+  cursor: crosshair;
+}
+
+.struct-mind-hover-arrow::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: #ffffff;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.struct-mind-hover-arrow[data-dir='e']::after {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.struct-mind-hover-arrow[data-dir='s']::after {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.struct-mind-hover-arrow[data-dir='w']::after {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.struct-mind-connect-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.struct-mind-connect-preview line {
+  stroke: #29b6f2;
+  stroke-width: 2;
 }
 
 @media (max-width: 767px) {
